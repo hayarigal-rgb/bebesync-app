@@ -1,5 +1,5 @@
 // BébéSync service worker - offline app shell
-const CACHE = 'bebesync-v14';
+const CACHE = 'bebesync-v15';
 const ASSETS = [
   '.',
   'index.html',
@@ -14,6 +14,7 @@ const ASSETS = [
   'push.js',
   'quick.js',
   'sleep.js',
+  'tip.js',
   'icons/logo.svg',
   'icons/logo.png',
   'icons/icon-192.png',
@@ -40,6 +41,7 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const u = event.request.url;
   if (u.includes('firestore.googleapis.com') || u.includes('identitytoolkit.googleapis.com') || u.includes('securetoken.googleapis.com') || u.includes('firebase')) return;
+  if (u.includes('tip.json')) return;
   if (event.request.mode === 'navigate') {
     event.respondWith(fetch(event.request).then((r) => { const c = r.clone(); caches.open(CACHE).then((x) => x.put('index.html', c)); return r; }).catch(() => caches.match('index.html')));
     return;

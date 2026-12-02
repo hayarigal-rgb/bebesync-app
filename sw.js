@@ -1,13 +1,15 @@
 // BébéSync service worker - offline app shell
-const CACHE = 'bebesync-v7';
+const CACHE = 'bebesync-v8';
 const ASSETS = [
   '.',
   'index.html',
   'manifest.webmanifest',
+  'assets/batia.jpg',
   'firebase-config.js',
   'app-config.js',
   'sync.bundle.js',
   'sync-ui.js',
+  'content.js',
   'icons/logo.svg',
   'icons/logo.png',
   'icons/icon-192.png',

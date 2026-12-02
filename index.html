@@ -624,6 +624,14 @@
 .bb-lbl{display:block;font-size:13px;font-weight:600;color:#7A6A5E;margin:12px 0 5px}
 .bb-inp{width:100%;padding:11px 14px;border:1.5px solid #E8B4A2;border-radius:12px;font-size:15px;background:#FFFCF9;color:#332C27;box-sizing:border-box;font-family:inherit}
 .bb-inp:focus{outline:none;border-color:#D48C70}
+.bb-sec.on{background:#D48C70!important;color:#fff!important}
+.bb-inp{font-size:16px}
+.bb-guide-intro{margin:0 0 6px;color:var(--text-muted)}
+.bb-guide-h{margin:16px 0 4px;font-size:15px;color:var(--primary-dark)}
+.bb-guide-ol{margin:0;padding-inline-start:22px}
+.bb-guide-ol li{margin:5px 0}
+#bio-body p{margin:0 0 10px}
+
 .bb-code{text-align:center;letter-spacing:2px;font-weight:700}
 .bb-or{text-align:center;color:#A08B7C;font-size:13px;margin:16px 0 8px}
 .bb-sec{background:#F3E2D8!important;color:#8A5A40!important}
@@ -762,6 +770,7 @@ textarea.bb-inp{min-height:64px;resize:vertical;font-family:inherit}
 
     <div id="aboutTab" class="tab-content">
         <div class="card bio-card">
+            <img src="assets/batia.jpg" alt="" id="bio-img" class="profile-img">
             <h2 class="bio-title" id="bio-title">BébéSync</h2>
             <p class="bio-subtitle" id="bio-sub">יומן תינוק משותף למשפחה</p>
             <div class="bio-text" id="bio-body"><p>BébéSync הוא יומן תינוק משותף: הורים, סבים וסבתות ומטפלים מתעדים האכלות, שינה, החתלות ואבני דרך במקום אחד, וכולם רואים את העדכונים בזמן אמת.</p></div>
@@ -1159,6 +1168,7 @@ label();
 <script src="firebase-config.js"></script>
 <script src="sync.bundle.js"></script>
 <script src="sync-ui.js"></script>
+<script src="content.js"></script>
 <script>
 (function(){
 var SUP={"he": "תמיכה: ", "en": "Support: ", "es": "Soporte: ", "ar": "الدعم: ", "ru": "Поддержка: ", "fr": "Assistance : "};

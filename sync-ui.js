@@ -158,7 +158,7 @@ d.innerHTML='<div class="modal-content bb-fam"><div class="modal-header"><h3>'+e
 +(first?'<button class="bb-leave" id="bpLater">'+esc(p.pLater)+'</button>':'')+'</div>';
 d.style.display='flex';
 var g=(PROF&&PROF.gender)||'';var allM=allIsNone?'none':(allHas?'has':'');
-function markBtn(id,on){var e=el(id);e.style.background=on?'#D48C70':'';e.style.color=on?'#fff':''}
+function markBtn(id,on){var e=el(id);e.classList.toggle('on',!!on);e.setAttribute('aria-pressed',on?'true':'false')}
 function markAll(){markBtn('bpAllNone',allM==='none');markBtn('bpAllHas',allM==='has');el('bpAllText').style.display=allM==='has'?'block':'none'}
 el('bpBoy').onclick=function(){g='boy';markBtn('bpBoy',true);markBtn('bpGirl',false)};
 el('bpGirl').onclick=function(){g='girl';markBtn('bpGirl',true);markBtn('bpBoy',false)};

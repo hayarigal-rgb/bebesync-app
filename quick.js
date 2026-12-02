@@ -3,17 +3,17 @@
 (function () {
   var Q = {
     he: { amt: 'כמות', dur: 'משך', typ: 'סוג', food: 'מה אכל/ה', hint: 'גללו לבחירה', unit: 'מ"ל', min: 'דקות', h1: 'שעה', h15: 'שעה וחצי', h2: 'שעתיים', h3: '3 שעות', m1: 'דקה',
-      dia: ['פיפי', 'קקי', 'פיפי וקקי', 'יבש'], foods: ['בננה', 'אבוקדו', 'בטטה', 'תפוח', 'גזר', 'אורז'] },
+      dia: ['פיפי', 'קקי', 'פיפי וקקי', 'יבש'], foods: ['בננה', 'אבוקדו', 'בטטה', 'תפוח', 'גזר', 'אורז', 'ביצה', 'חמאת בוטנים', 'טחינה', 'מרק ירקות', 'דלעת', 'קישוא', 'תפוח אדמה', 'ברוקולי', 'אגס', 'אפרסק', 'יוגורט', 'גבינה לבנה', 'עוף', 'עדשים', 'שיבולת שועל', 'לחם', 'חומוס', 'דג', 'עגבנייה', 'מלפפון', 'מנגו', 'פסטה'] },
     en: { amt: 'Amount', dur: 'Duration', typ: 'Type', food: 'Food', hint: 'Scroll to choose', unit: 'ml', min: 'min', h1: '1 h', h15: '1.5 h', h2: '2 h', h3: '3 h',
-      dia: ['Pee', 'Poop', 'Pee and poop', 'Dry'], foods: ['Banana', 'Avocado', 'Sweet potato', 'Apple', 'Carrot', 'Rice'] },
+      dia: ['Pee', 'Poop', 'Pee and poop', 'Dry'], foods: ['Banana', 'Avocado', 'Sweet potato', 'Apple', 'Carrot', 'Rice', 'Egg', 'Peanut butter', 'Tahini', 'Vegetable soup', 'Pumpkin', 'Zucchini', 'Potato', 'Broccoli', 'Pear', 'Peach', 'Yogurt', 'Cottage cheese', 'Chicken', 'Lentils', 'Oatmeal', 'Bread', 'Hummus', 'Fish', 'Tomato', 'Cucumber', 'Mango', 'Pasta'] },
     es: { amt: 'Cantidad', dur: 'Duración', typ: 'Tipo', food: 'Comida', hint: 'Desplaza para elegir', unit: 'ml', min: 'min', h1: '1 h', h15: '1,5 h', h2: '2 h', h3: '3 h',
-      dia: ['Pipí', 'Caca', 'Pipí y caca', 'Seco'], foods: ['Plátano', 'Aguacate', 'Batata', 'Manzana', 'Zanahoria', 'Arroz'] },
+      dia: ['Pipí', 'Caca', 'Pipí y caca', 'Seco'], foods: ['Plátano', 'Aguacate', 'Batata', 'Manzana', 'Zanahoria', 'Arroz', 'Huevo', 'Crema de cacahuete', 'Tahini', 'Sopa de verduras', 'Calabaza', 'Calabacín', 'Patata', 'Brócoli', 'Pera', 'Melocotón', 'Yogur', 'Queso fresco', 'Pollo', 'Lentejas', 'Avena', 'Pan', 'Hummus', 'Pescado', 'Tomate', 'Pepino', 'Mango', 'Pasta'] },
     ar: { amt: 'الكمية', dur: 'المدة', typ: 'النوع', food: 'الطعام', hint: 'مرري للاختيار', unit: 'مل', min: 'دقائق', h1: 'ساعة', h15: 'ساعة ونصف', h2: 'ساعتان', h3: '3 ساعات',
-      dia: ['بول', 'براز', 'بول وبراز', 'جاف'], foods: ['موز', 'أفوكادو', 'بطاطا حلوة', 'تفاح', 'جزر', 'أرز'] },
+      dia: ['بول', 'براز', 'بول وبراز', 'جاف'], foods: ['موز', 'أفوكادو', 'بطاطا حلوة', 'تفاح', 'جزر', 'أرز', 'بيض', 'زبدة الفول السوداني', 'طحينة', 'شوربة خضار', 'يقطين', 'كوسا', 'بطاطس', 'بروكلي', 'كمثرى', 'خوخ', 'زبادي', 'جبنة بيضاء', 'دجاج', 'عدس', 'شوفان', 'خبز', 'حمص', 'سمك', 'طماطم', 'خيار', 'مانجو', 'معكرونة'] },
     ru: { amt: 'Количество', dur: 'Длительность', typ: 'Тип', food: 'Продукт', hint: 'Прокрутите для выбора', unit: 'мл', min: 'мин', h1: '1 ч', h15: '1,5 ч', h2: '2 ч', h3: '3 ч',
-      dia: ['Пи-пи', 'Какашки', 'Пи-пи и какашки', 'Сухой'], foods: ['Банан', 'Авокадо', 'Батат', 'Яблоко', 'Морковь', 'Рис'] },
+      dia: ['Пи-пи', 'Какашки', 'Пи-пи и какашки', 'Сухой'], foods: ['Банан', 'Авокадо', 'Батат', 'Яблоко', 'Морковь', 'Рис', 'Яйцо', 'Арахисовая паста', 'Тахини', 'Овощной суп', 'Тыква', 'Кабачок', 'Картофель', 'Брокколи', 'Груша', 'Персик', 'Йогурт', 'Творог', 'Курица', 'Чечевица', 'Овсянка', 'Хлеб', 'Хумус', 'Рыба', 'Помидор', 'Огурец', 'Манго', 'Паста'] },
     fr: { amt: 'Quantité', dur: 'Durée', typ: 'Type', food: 'Aliment', hint: 'Faites défiler pour choisir', unit: 'ml', min: 'min', h1: '1 h', h15: '1,5 h', h2: '2 h', h3: '3 h',
-      dia: ['Pipi', 'Caca', 'Pipi et caca', 'Sec'], foods: ['Banane', 'Avocat', 'Patate douce', 'Pomme', 'Carotte', 'Riz'] }
+      dia: ['Pipi', 'Caca', 'Pipi et caca', 'Sec'], foods: ['Banane', 'Avocat', 'Patate douce', 'Pomme', 'Carotte', 'Riz', 'Œuf', 'Beurre de cacahuète', 'Tahini', 'Soupe de légumes', 'Potiron', 'Courgette', 'Pomme de terre', 'Brocoli', 'Poire', 'Pêche', 'Yaourt', 'Fromage blanc', 'Poulet', 'Lentilles', 'Flocons d\'avoine', 'Pain', 'Houmous', 'Poisson', 'Tomate', 'Concombre', 'Mangue', 'Pâtes'] }
   };
   var ITEM = 44, VMIN = 10, VMAX = 300, VSTEP = 10, VDEF = 90, FAST = [60, 70, 80, 90, 100, 120, 150];
   var type = '', sel = null, wheelVal = null, wTimer = null, quietUntil = 0;

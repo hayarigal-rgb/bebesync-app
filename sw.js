@@ -1,5 +1,5 @@
 // BébéSync service worker - offline app shell
-const CACHE = 'bebesync-v9';
+const CACHE = 'bebesync-v11';
 const ASSETS = [
   '.',
   'index.html',
@@ -10,6 +10,8 @@ const ASSETS = [
   'sync.bundle.js',
   'sync-ui.js',
   'content.js',
+  'export.js',
+  'push.js',
   'icons/logo.svg',
   'icons/logo.png',
   'icons/icon-192.png',
@@ -54,4 +56,22 @@ self.addEventListener('fetch', (event) => {
       });
     })
   );
+});
+
+self.addEventListener('push', (event) => {
+  let m = {};
+  try { m = event.data ? event.data.json() : {}; } catch (e) { m = {}; }
+  const title = m.title || 'BébéSync';
+  event.waitUntil(self.registration.showNotification(title, {
+    body: m.body || '', dir: m.dir || 'auto', lang: m.lang || '',
+    icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', data: { url: './' }
+  }));
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+    for (const c of list) { if ('focus' in c) return c.focus(); }
+    return self.clients.openWindow('./');
+  }));
 });

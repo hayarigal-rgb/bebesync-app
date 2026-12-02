@@ -861,9 +861,6 @@ textarea.bb-inp{min-height:64px;resize:vertical;font-family:inherit}
         alert(el.checked ? 'חיישן Bluetooth וזיהוי גיאוגרפי הופעלו' : 'חיישן Bluetooth הופסק');
     }
 
-    function exportPDF() {
-        alert('📄 דוח מעקב יומי הופק בהצלחה ונשמר כקובץ PDF (כולל פירוט הנקות, טעימות, חיתולים וזמני שינה).');
-    }
 
     const msLocales = {
         he: {tab:"🌟 אבני דרך",heading:"🌟 אבני הדרך",intro:"תעדי כל רגע ראשון, והמשפחה תוכל לראות מתי הוא קרה.",addPlaceholder:"הוסיפי אבן דרך משלך...",add:"הוספה",done:"הושגו מתוך",notYet:"עדיין לא",achieved:"הושג בתאריך",missingDate:"התאריך עדיין לא תועד",completeTitle:"תיעוד אבן דרך",editTitle:"עדכון תאריך אבן דרך",prompt:"בחרי את התאריך שבו הושגה אבן הדרך. ברירת המחדל היא היום.",save:"שמירה",cancel:"ביטול",editDate:"שינוי תאריך",addDate:"הוספת תאריך",check:"סמני כהושג",uncheck:"בטלי סימון כהושג",activity:"אבן דרך חדשה!",activityDate:"הושג בתאריך",defaults:["חיוך חברתי ראשון","הרים את הראש בשכיבה על הבטן","צחוק ראשון בקול","התהפך מבטן לגב","יושב עם תמיכה","טעימה ראשונה: אבוקדו","הושיט יד לצעצוע","ישיבה עצמאית","צעד ראשון","זחילה","שן ראשונה","מילה ראשונה","עמידה עם תמיכה","מוחא כפיים ומנופף שלום"]},
@@ -1094,7 +1091,6 @@ function applyExtra(){var l=L(),u=U[l]||U.he;
 var _cl=window.changeLanguage;
 window.changeLanguage=function(l){_cl(l);applyExtra()};
 window.premiumInfo=function(){alert((U[L()]||U.he).premium)};
-window.exportPDF=function(){alert((U[L()]||U.he).pdf)};
 window.toggleBT=function(){};
 applyExtra();
 })();
@@ -1175,6 +1171,8 @@ label();
 <script src="sync.bundle.js"></script>
 <script src="sync-ui.js"></script>
 <script src="content.js"></script>
+<script src="export.js"></script>
+<script src="push.js"></script>
 <script>
 (function(){
 var SUP={"he": "תמיכה: ", "en": "Support: ", "es": "Soporte: ", "ar": "الدعم: ", "ru": "Поддержка: ", "fr": "Assistance : "};

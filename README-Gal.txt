@@ -1,1 +1,0 @@
-BebeSync v11 (family notifications + includes the v10 PDF export). Upload these 8 files to the repo root, replacing existing ones (push.js and export.js are new if not already there): index.html, sync-ui.js, sync.bundle.js, content.js, sw.js, app-config.js, push.js, export.js. Nothing else. Upload once, together, then commit.

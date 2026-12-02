@@ -1,0 +1,55 @@
+// BébéSync service worker - offline app shell
+const CACHE = 'bebesync-v7';
+const ASSETS = [
+  '.',
+  'index.html',
+  'manifest.webmanifest',
+  'firebase-config.js',
+  'app-config.js',
+  'sync.bundle.js',
+  'sync-ui.js',
+  'icons/logo.svg',
+  'icons/logo.png',
+  'icons/icon-192.png',
+  'icons/icon-512.png',
+  'icons/icon-maskable-512.png',
+  'icons/apple-touch-icon.png'
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE).then((cache) => cache.addAll(ASSETS)).then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+  const u = event.request.url;
+  if (u.includes('firestore.googleapis.com') || u.includes('identitytoolkit.googleapis.com') || u.includes('securetoken.googleapis.com') || u.includes('firebase')) return;
+  if (event.request.mode === 'navigate') {
+    event.respondWith(fetch(event.request).then((r) => { const c = r.clone(); caches.open(CACHE).then((x) => x.put('index.html', c)); return r; }).catch(() => caches.match('index.html')));
+    return;
+  }
+  event.respondWith(
+    caches.match(event.request, { ignoreSearch: true }).then((cached) => {
+      if (cached) return cached;
+      return fetch(event.request).then((response) => {
+        const copy = response.clone();
+        if (response.ok && new URL(event.request.url).origin === location.origin) {
+          caches.open(CACHE).then((cache) => cache.put(event.request, copy));
+        }
+        return response;
+      }).catch(() => {
+        if (event.request.mode === 'navigate') return caches.match('index.html');
+      });
+    })
+  );
+});

@@ -77,13 +77,14 @@ function openFamModal(){buildModal();el('bbFamTitle').textContent=T().famTitle;r
 window.bbOpenFam=openFamModal;
 /* family ops */
 function ensureInit(){if(S.inited)return Promise.resolve();if(!window.BB_FIREBASE_CONFIG||!window.BBSync)return Promise.reject(new Error('no-config'));S.state='connecting';setChip();return BBSync.init(window.BB_FIREBASE_CONFIG).then(function(){S.inited=true;wireSync()})}
-function doCreate(){var t=T();var nm=(el('bbName')||{}).value||'';nm=nm.trim();if(!nm){toast(t.needName);return}
+var BUSY=false;function busyOn(){BUSY=true;['bbCreate','bbJoin'].forEach(function(i){var e=el(i);if(e){e.disabled=true;e.style.opacity='.6'}})}function busyOff(){BUSY=false;['bbCreate','bbJoin'].forEach(function(i){var e=el(i);if(e){e.disabled=false;e.style.opacity=''}})}
+function doCreate(){if(BUSY)return;var t=T();var nm=(el('bbName')||{}).value||'';nm=nm.trim();if(!nm){toast(t.needName);return}
 S.role=(el('bbRole')||{}).value||S.role;S.name=nm;try{localStorage.setItem('bbName',nm);localStorage.setItem('bbRole',S.role)}catch(e){}
-ensureInit().then(function(){return BBSync.createFamily(encName(nm))}).then(function(id){S.fam=id;try{localStorage.setItem('bbFamily',id)}catch(e){};BBSync.start(id);S.state='live';migrateLocal();setChip();renderFamBody();toast(t.created)}).catch(function(e){S.state=S.fam?'offline':'local';setChip();toast(t.joinErr)})}
-function doJoin(code){var t=T();var nm=(el('bbName')||{}).value||'';nm=nm.trim();if(!nm){toast(t.needName);return}
+busyOn();ensureInit().then(function(){return BBSync.createFamily(encName(nm))}).then(function(id){S.fam=id;try{localStorage.setItem('bbFamily',id)}catch(e){};BBSync.start(id);S.state='live';migrateLocal();setChip();renderFamBody();toast(t.created);busyOff()}).catch(function(e){busyOff();S.state=S.fam?'offline':'local';setChip();toast(t.joinErr)})}
+function doJoin(code){if(BUSY)return;var t=T();var nm=(el('bbName')||{}).value||'';nm=nm.trim();if(!nm){toast(t.needName);return}
 var raw=code||((el('bbCode')||{}).value||'');if(!raw.trim()){toast(t.badCode);return}
 S.role=(el('bbRole')||{}).value||S.role;S.name=nm;try{localStorage.setItem('bbName',nm);localStorage.setItem('bbRole',S.role)}catch(e){}
-ensureInit().then(function(){return BBSync.joinFamily(raw,encName(nm))}).then(function(id){S.fam=id;try{localStorage.setItem('bbFamily',id)}catch(e){};BBSync.start(id);S.state='live';setChip();renderFamBody();renderFeed();toast(t.joined);if(location.hash.indexOf('#join=')===0)history.replaceState(null,'',location.pathname)}).catch(function(e){S.state='local';setChip();toast(e&&e.code==='not-found'?t.badCode:t.joinErr)})}
+busyOn();ensureInit().then(function(){return BBSync.joinFamily(raw,encName(nm))}).then(function(id){S.fam=id;try{localStorage.setItem('bbFamily',id)}catch(e){};BBSync.start(id);S.state='live';setChip();renderFamBody();renderFeed();toast(t.joined);if(location.hash.indexOf('#join=')===0)history.replaceState(null,'',location.pathname);busyOff()}).catch(function(e){busyOff();S.state='local';setChip();toast(e&&e.code==='not-found'?t.badCode:t.joinErr)})}
 function leaveFamily(){BBSync.stop();S.fam=null;S.names={};S.events=[];try{localStorage.removeItem('bbFamily')}catch(e){};S.state='local';setChip();location.reload()}
 /* sync wiring */
 function wireSync(){BBSync.on('events',function(items){S.events=items;renderFeed()});
@@ -180,11 +181,11 @@ if(!el('bbAddPerson')){var b=document.createElement('button');b.id='bbAddPerson'
 badge.addEventListener('click',openFamModal)}
 function injectEdit(){var bi=document.querySelector('.baby-info h2');if(!bi||el('bbEditProf'))return;var b=document.createElement('button');b.id='bbEditProf';b.className='bb-edit';b.type='button';b.textContent='✏️';b.onclick=function(){openProfModal(false)};bi.appendChild(b)}
 var _applyMsLanguage=window.applyMsLanguage;
-if(_applyMsLanguage)window.applyMsLanguage=function(){_applyMsLanguage();localizeWidgets();applyProfile();setChip();if(S.fam)renderFeed();else renderLocalEvents()};
+if(_applyMsLanguage)window.applyMsLanguage=function(){_applyMsLanguage();localizeWidgets();injectEdit();applyProfile();setChip();if(S.fam)renderFeed();else renderLocalEvents()};
 var WTXT={he:['עוד 20 דקות!','בטטה, גזר, אבוקדו'],en:['In 20 min!','Sweet potato, carrot, avocado'],es:['¡En 20 min!','Batata, zanahoria, aguacate'],ar:['بعد 20 دقيقة!','بطاطا حلوة، جزر، أفوكادو'],ru:['Через 20 мин!','Батат, морковь, авокадо'],fr:['Dans 20 min !','Patate douce, carotte, avocat']};
 function localizeWidgets(){var w=WTXT[lang()]||WTXT.he;var a=el('nextFeedTime'),b=el('w-tast-val');if(a)a.textContent=w[0];if(b)b.textContent=w[1]}
-function boot(){localizeWidgets();injectChip();injectEdit();applyProfile();setChip();renderLocalEvents();
-var ls=el('langSelect');if(ls)ls.addEventListener('change',function(){setTimeout(function(){localizeWidgets();setChip();applyProfile();if(S.fam)renderFeed();else renderLocalEvents()},50)});
+function boot(){localizeWidgets();injectEdit();applyProfile();setChip();renderLocalEvents();
+var ls=el('langSelect');if(ls)ls.addEventListener('change',function(){setTimeout(function(){localizeWidgets();injectEdit();setChip();applyProfile();if(S.fam)renderFeed();else renderLocalEvents()},50)});
 var m=location.hash.match(/#join=([A-Za-z0-9-]+)/);
 if(m){if(S.name){doJoin(m[1])}else{openFamModal();var c=el('bbCode');if(c)c.value=m[1]}}
 if(S.fam){S.state='connecting';setChip();ensureInit().then(function(){BBSync.start(S.fam);S.state='live';setChip()}).catch(function(){S.state='offline';setChip()})}

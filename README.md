@@ -15,6 +15,7 @@ A small web app (PWA) that lets parents and caregivers share a baby log: feeds, 
 | `manifest.webmanifest`, `icons/` | Install metadata and icons |
 | `quick.js` | Quick pick when logging: amount wheel (bottle, pump) and chips (duration, diaper type, foods) |
 | `sleep.js` | Sleep with a start time, "end sleep" button, duration, past sleeps. Stored as two ordinary `sleep` events (mkey start/end), no rules change |
+| `vitamins.js` | Daily vitamins card and tile (vitamin D, iron): one "given" mark per day, stored as ordinary `vit` events (mkey vitd/iron, mid = yyyymmdd), no rules change |
 | `firestore.rules` | Security rules to paste into the Firebase console (Firestore, Rules) |
 
 ## Privacy model

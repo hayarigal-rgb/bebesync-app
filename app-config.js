@@ -1,3 +1,6 @@
+/* BébéSync asset version. Must match window.BB_VERSION in index.html; a mismatch means a stale cache mixed old JS with new HTML, and the app heals itself with one reload. */
+window.BB_ASSET_VERSION = 16;
+
 /* BébéSync settings. Fill in the support email once, between the quotes. Leave empty to hide the support line. */
 window.BB_SUPPORT_EMAIL = 'batiashelly@gmail.com';
 

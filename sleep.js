@@ -40,6 +40,18 @@
     if (floor != null && t < floor) return null;
     return t;
   }
+  /* End of a past sleep: the first occurrence after the start that is not in the future.
+     Wraps to the next day for overnight sleeps instead of failing when the typed end
+     is earlier on the clock than the start. */
+  function pickEnd(val, st) {
+    if (!/^\d{1,2}:\d{2}$/.test(val || '')) return null;
+    var p = val.split(':'), d = new Date(); d.setHours(+p[0], +p[1], 0, 0);
+    var t = d.getTime(), now = Date.now();
+    while (t <= st) t += 86400000;
+    if (t > now + 90000) return null;
+    if (t - st > 86400000) return null;
+    return t;
+  }
   function label() { return (typeof translations !== 'undefined' && translations[L()] && translations[L()].actSleep) || 'Sleep'; }
 
   function startSleep(ms) {
@@ -87,10 +99,17 @@
     function bad() { if (m) m.textContent = s().bad; }
     var st = document.getElementById('bsStart'); if (st) st.onclick = function () { var ms = pick(inp.value); if (ms == null) return bad(); startSleep(ms); };
     var en = document.getElementById('bsEnd'); if (en) en.onclick = function () { var ms = pick(inp.value, a.mid); if (ms == null) return bad(); endSleep(a, ms); };
-    Array.prototype.forEach.call(h.querySelectorAll('.bs-ago'), function (b) { b.onclick = function () { if (inp) inp.value = hm(Date.now() - Number(b.getAttribute('data-n')) * 60000); Array.prototype.forEach.call(h.querySelectorAll('.bs-ago'), function (x) { x.classList.toggle('on', x === b); }); }; });
+    Array.prototype.forEach.call(h.querySelectorAll('.bs-ago'), function (b) { b.onclick = function () { if (inp) inp.value = hm(Date.now() - Number(b.getAttribute('data-n')) * 60000); if (m) m.textContent = ''; Array.prototype.forEach.call(h.querySelectorAll('.bs-ago'), function (x) { x.classList.toggle('on', x === b); }); }; });
+    if (inp) inp.addEventListener('input', function () { if (m) m.textContent = ''; });
+    var p1 = document.getElementById('bsP1'), p2 = document.getElementById('bsP2');
+    function clr2() { var m2 = document.getElementById('bsM2'); if (m2) m2.textContent = ''; }
+    if (p1) p1.addEventListener('input', clr2);
+    if (p2) p2.addEventListener('input', clr2);
     var pb = document.getElementById('bsPast'); if (pb) pb.onclick = function () {
-      var m2 = document.getElementById('bsM2'), st = pick(document.getElementById('bsP1').value), en = st == null ? null : pick(document.getElementById('bsP2').value, st);
-      if (st == null || en == null || en - st > 86400000) { if (m2) m2.textContent = s().bad; return; }
+      var m2 = document.getElementById('bsM2'), v1 = p1 ? p1.value : '', v2 = p2 ? p2.value : '';
+      if (!v1 && !v2) { if (m2) m2.textContent = ''; return; } /* untouched fields stay quiet and block nothing */
+      var st = pick(v1), en = st == null ? null : pickEnd(v2, st);
+      if (st == null || en == null) { if (m2) m2.textContent = s().bad; return; }
       pastSleep(st, en); };
     var cn = document.getElementById('bsCancel'); if (cn) cn.onclick = function () { cancelSleep(a); };
   }

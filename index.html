@@ -1175,6 +1175,7 @@ label();
 })();
 </script>
 
+<script>window.BB_VERSION = 16;</script>
 <script src="app-config.js"></script>
 <script src="firebase-config.js"></script>
 <script src="sync.bundle.js"></script>
@@ -1201,11 +1202,41 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 </script>
 <script>
     if ('serviceWorker' in navigator) {
-        window.addEventListener('load', function() {
-            navigator.serviceWorker.register('sw.js').catch(function(err) {
-                console.log('SW registration failed:', err);
+        (function () {
+            var reloading = false;
+            function reloadOnce() {
+                if (reloading) return;
+                var last = 0;
+                try { last = Number(sessionStorage.getItem('bbReloadAt') || 0); } catch (e) {}
+                if (Date.now() - last < 60000) return;
+                reloading = true;
+                try { sessionStorage.setItem('bbReloadAt', String(Date.now())); } catch (e) {}
+                location.reload();
+            }
+            /* True only when an older service worker already controlled this tab, so a
+               takeover means an update arrived, not the first install. */
+            var hadController = !!navigator.serviceWorker.controller;
+            navigator.serviceWorker.addEventListener('controllerchange', function () {
+                if (hadController) reloadOnce();
             });
-        });
+            navigator.serviceWorker.addEventListener('message', function (e) {
+                if (hadController && e.data && e.data.type === 'bb-update') reloadOnce();
+            });
+            /* If old cached JS (BB_ASSET_VERSION) mixed with this new HTML, update the
+               worker and reload once so the versions realign. */
+            window.bbVersionCheck = function () {
+                if (window.BB_ASSET_VERSION && window.BB_ASSET_VERSION !== window.BB_VERSION) {
+                    navigator.serviceWorker.getRegistration().then(function (r) { if (r) r.update(); });
+                    reloadOnce();
+                }
+            };
+            window.addEventListener('load', function () {
+                navigator.serviceWorker.register('sw.js').catch(function (err) {
+                    console.log('SW registration failed:', err);
+                });
+                window.bbVersionCheck();
+            });
+        })();
     }
 </script>
 </body>

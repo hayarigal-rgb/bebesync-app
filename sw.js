@@ -1,5 +1,5 @@
 // BébéSync service worker - offline app shell
-const CACHE = 'bebesync-v16';
+const CACHE = 'bebesync-v17';
 const ASSETS = [
   '.',
   'index.html',
@@ -37,7 +37,7 @@ self.addEventListener('activate', (event) => {
       /* Tell every open tab a new version took over, so it reloads once and never
          keeps running old JS against new HTML. */
       .then(() => self.clients.matchAll({ type: 'window', includeUncontrolled: true }))
-      .then((list) => { list.forEach((c) => c.postMessage({ type: 'bb-update', v: 16 })); })
+      .then((list) => { list.forEach((c) => c.postMessage({ type: 'bb-update', v: 17 })); })
   );
 });
 

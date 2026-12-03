@@ -658,6 +658,12 @@ textarea.bb-inp{min-height:64px;resize:vertical;font-family:inherit}
 .bb-allergy{margin:2px 0 14px;padding:12px 16px;border-radius:14px;font-weight:700;font-size:15px;line-height:1.4}
 .bb-allergy.has{background:#FBE4DC;border:2px solid #D97B5A;color:#A34A2A}
 .bb-allergy.none{background:#FDEFE7;border:1.5px solid #E8B4A2;color:#8A5A40}
+.bb-allergy{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px}.bb-al-c{font-size:22px;line-height:1;opacity:.7}
+.bb-allergy.none{background:#F7F1EA;border:1.5px solid #E2D3C6;color:#6F5B4C;font-weight:600}
+.bb-al-sub{font-size:12px;color:#8a7f78;margin:2px 0 8px}.bb-al-foods{display:flex;flex-wrap:wrap;gap:8px;max-height:38vh;overflow-y:auto}
+.bb-al-f{min-height:44px;padding:6px 14px;border:1.5px solid #E8B4A2;border-radius:22px;background:#fff;font-size:15px;color:#332C27;cursor:pointer;font-family:inherit;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
+.bb-al-f.on{background:#B87355;border-color:#B87355;color:#fff;font-weight:600}.bb-al-f small{font-size:11px;font-weight:500}.bb-al-note{font-size:11px;color:#8a7f78;margin-top:10px}
+
 </style>
 </head>
 <body>
@@ -1175,7 +1181,7 @@ label();
 })();
 </script>
 
-<script>window.BB_VERSION = 21;</script>
+<script>window.BB_VERSION = 22;</script>
 <script src="app-config.js"></script>
 <script src="firebase-config.js"></script>
 <script src="sync.bundle.js"></script>
@@ -1186,6 +1192,7 @@ label();
 <script src="quick.js"></script>
 <script src="sleep.js"></script>
 <script src="vitamins.js"></script>
+<script src="meds.js"></script>
 <script src="trial.js"></script>
 <script src="tip.js"></script>
 <script>

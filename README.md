@@ -34,3 +34,9 @@ Static files on GitHub Pages (branch `main`, folder `/ (root)`). All paths are r
 - admin.html: owner-only (Google batiashelly@gmail.com), tabs joined/paid, mark paid by months, CSV. Not in SW cache.
 - firestore.rules: new; firestore.rules.v20-rollback to revert. Diff against the console copy first. lockOn() in rules is hardcoded false: second key, must be flipped together with BB_LOCK_ENABLED.
 - PRIVACY-registration.md: privacy paragraph draft (he/en).
+
+## v22
+- Medications (meds.js): Novimol and Nurofen "given now" log, family-synced like vitamins (event type "med"), offline queue, time + who + "ago", several entries per day, last 24 hours shown, in the daily PDF. Records only, no doses, neutral note to follow the doctor or package instructions. 6 languages.
+- Allergies card is tappable and opens "Allergies and tastings": edit known allergies, mark which foods from the tastings list were tested (logged as normal tasting events, tap again to undo). With no allergy entered the card no longer shows a green check; it shows "not all foods tested yet, N of M". A known allergy shows the warning state. PDF says "no allergy recorded" instead of "no allergies". No new stored fields.
+- admin.html: sign-in uses redirect first with popup fallback, in-app browser hint, exempt families shown as "משפחת היערי".
+- Firestore rules in this repo now match the published console rules (push block kept). Rollback copy: firestore.rules.v20-rollback.

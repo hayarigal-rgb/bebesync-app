@@ -17,7 +17,7 @@ function esc(s){var d=document.createElement('span');d.textContent=s;return d.in
 function hsh(s){var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return h.toString(36)}
 function lang(){return (el('langSelect')||{}).value||'he'}
 function actLabel(type){var tr=(typeof translations!=='undefined'&&translations[lang()])||{};var map={nursing:'actNursing',bottle:'actBottle',tasting:'actTasting',diaper:'actDiaper',sleep:'actSleep',pump:'actPump'};return tr[map[type]]||type||''}
-function actIcon(type){return {nursing:'🤱',bottle:'🍼',tasting:'🥑',diaper:'🧷',sleep:'😴',pump:'🥛',car:'🚗',day:'🏫',ms:'🌟'}[type]||'✨'}
+function actIcon(type){return {nursing:'🤱',bottle:'🍼',tasting:'🥑',diaper:'🧷',sleep:'😴',pump:'🥛',car:'🚗',day:'🏫',ms:'🌟',med:'🌡️',vit:'💊'}[type]||'✨'}
 function msKey(m){return m.id!=null?'d'+m.id:'c_'+hsh(m.t)}
 function decName(s){s=String(s||'');var i=s.indexOf(':');if(i>0){var p=s.slice(0,i);if(ROLES.indexOf(p)>=0)return {role:p,name:s.slice(i+1)}}return {role:null,name:s}}
 function encName(n){return (S.role?S.role+':':'')+n}
@@ -147,11 +147,54 @@ function P(){var l=lang();return PI[l]||PI.he}
 function monthsOld(b){var d=new Date(b+'T12:00:00');if(isNaN(d))return null;var n=new Date();var m=(n.getFullYear()-d.getFullYear())*12+(n.getMonth()-d.getMonth());if(n.getDate()<d.getDate())m--;return m<0?0:m}
 function ageStr(){if(!PROF||!PROF.birth)return '';var m=monthsOld(PROF.birth);if(m==null)return '';var p=P();var a;if(m<24)a=m+' '+p.monthsW;else{var y=Math.floor(m/12),rm=m%12;a=y+' '+p.yearsW+(rm?' '+p.andW+rm+' '+p.monthsW:'')}
 if(lang()==='he')return (PROF.gender==='girl'?p.dauOf:p.sonOf)+' '+a;return a}
+var AL={
+he:{unk:'עדיין לא נבדקו כל המאכלים · נבדקו {n} מתוך {m}',all:'נבדקו כל המאכלים ברשימה ({m} מתוך {m})',has:'⚠️ אלרגיות: ',title:'אלרגיות וטעימות',kn:'אלרגיות מוכרות',knPh:'למשל: בוטנים, חלבון חלב…',knSave:'שמירה',knClear:'אין אלרגיה רשומה',tl:'מאכלים שנבדקו ({n} מתוך {m})',tlSub:'לחצי על מאכל כדי לסמן שנבדק. לחיצה נוספת מבטלת.',tested:'נבדק ✓',tag:'טעימה נרשמה ביומן',note:'רישום בלבד, לא ייעוץ רפואי. בכל שאלה יש לפנות לרופא/ה.',saved:'✓ נשמר',close:'סגירה'},
+en:{unk:'Not all foods tested yet · {n} of {m} tested',all:'All listed foods tested ({m} of {m})',has:'⚠️ Allergies: ',title:'Allergies and tastings',kn:'Known allergies',knPh:'e.g. peanuts, milk protein…',knSave:'Save',knClear:'No allergy recorded',tl:'Foods tested ({n} of {m})',tlSub:'Tap a food to mark it as tested. Tap again to undo.',tested:'Tested ✓',tag:'Tasting logged',note:'A record only, not medical advice. Ask your doctor with any question.',saved:'✓ Saved',close:'Close'},
+es:{unk:'Aún no se han probado todos los alimentos · {n} de {m} probados',all:'Todos los alimentos de la lista probados ({m} de {m})',has:'⚠️ Alergias: ',title:'Alergias y pruebas',kn:'Alergias conocidas',knPh:'ej. cacahuetes, leche…',knSave:'Guardar',knClear:'Sin alergia registrada',tl:'Alimentos probados ({n} de {m})',tlSub:'Toca un alimento para marcarlo como probado. Toca otra vez para deshacer.',tested:'Probado ✓',tag:'Prueba registrada',note:'Solo un registro, no es consejo médico. Consulta a tu médico ante cualquier duda.',saved:'✓ Guardado',close:'Cerrar'},
+ar:{unk:'لم تُجرَّب كل الأطعمة بعد · جُرّب {n} من {m}',all:'جُرّبت كل الأطعمة في القائمة ({m} من {m})',has:'⚠️ حساسية: ',title:'الحساسية والتذوق',kn:'الحساسية المعروفة',knPh:'مثال: فول سوداني، حليب…',knSave:'حفظ',knClear:'لا توجد حساسية مسجلة',tl:'الأطعمة المجرّبة ({n} من {m})',tlSub:'اضغطي على طعام لتحديده كمجرَّب. اضغطي مرة أخرى للتراجع.',tested:'جُرّب ✓',tag:'سُجّل التذوق',note:'تسجيل فقط وليس نصيحة طبية. استشيري الطبيب عند أي سؤال.',saved:'✓ حُفظ',close:'إغلاق'},
+ru:{unk:'Не все продукты ещё пробовали · {n} из {m}',all:'Все продукты из списка пробовали ({m} из {m})',has:'⚠️ Аллергии: ',title:'Аллергии и прикорм',kn:'Известные аллергии',knPh:'напр. арахис, молоко…',knSave:'Сохранить',knClear:'Аллергия не записана',tl:'Опробованные продукты ({n} из {m})',tlSub:'Нажмите на продукт, чтобы отметить его как опробованный. Повторное нажатие отменяет.',tested:'Пробовали ✓',tag:'Проба записана',note:'Только запись, не медицинский совет. С вопросами обращайтесь к врачу.',saved:'✓ Сохранено',close:'Закрыть'},
+fr:{unk:'Tous les aliments ne sont pas encore testés · {n} sur {m} testés',all:'Tous les aliments de la liste testés ({m} sur {m})',has:'⚠️ Allergies : ',title:'Allergies et dégustations',kn:'Allergies connues',knPh:'ex. cacahuètes, lait…',knSave:'Enregistrer',knClear:'Aucune allergie notée',tl:'Aliments testés ({n} sur {m})',tlSub:'Touchez un aliment pour le marquer comme testé. Touchez encore pour annuler.',tested:'Testé ✓',tag:'Dégustation notée',note:'Simple suivi, pas un avis médical. Demandez à votre médecin en cas de question.',saved:'✓ Enregistré',close:'Fermer'}};
+function AT(){return AL[lang()]||AL.he}
+function afill(s,n,m){return s.replace(/\{n\}/g,n).replace(/\{m\}/g,m)}
+function foodsList(){var Q=window.BBQ||{};var cur=(Q[lang()]||Q.he||{}).foods||[];return cur}
+/* tasting events that match a food (any language) */
+function tastedMap(){var Q=window.BBQ||{},cur=foodsList(),out={};var evs=(window.BBEv&&BBEv.list())||[];
+var names=cur.map(function(_,i){var a=[];Object.keys(Q).forEach(function(l){var f=Q[l]&&Q[l].foods&&Q[l].foods[i];if(f)a.push(String(f).toLowerCase())});return a});
+evs.forEach(function(e){if(!e||e.type!=='tasting'||!e.extra)return;var parts=String(e.extra).split(' • ').map(function(x){return x.trim().toLowerCase()});
+names.forEach(function(a,i){if(a.some(function(nm){return parts.indexOf(nm)>=0})){(out[i]=out[i]||[]).push(e)}})});return out}
+function tastedCount(){var m=tastedMap();return Object.keys(m).length}
 function renderBanner(){var host=document.querySelector('#appTab .card');if(!host)return;var b=el('bbAllergy');
 if(!PROF||!PROF.allergies){if(b)b.remove();return}
-var t=T();var none=PROF.allergies==='NONE';
-if(!b){b=document.createElement('div');b.id='bbAllergy';host.parentNode.insertBefore(b,host.nextSibling)}
-b.className='bb-allergy '+(none?'none':'has');b.textContent=none?t.banNone:t.banHas+PROF.allergies}
+var a=AT(),none=PROF.allergies==='NONE',m=foodsList().length,n=tastedCount();
+if(!b){b=document.createElement('div');b.id='bbAllergy';b.setAttribute('role','button');b.tabIndex=0;b.onclick=openAllergyModal;b.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();openAllergyModal()}};host.parentNode.insertBefore(b,host.nextSibling)}
+var chev=(lang()==='he'||lang()==='ar')?'‹':'›';
+b.className='bb-allergy '+(none?'none':'has');
+b.innerHTML='<span class="bb-al-t">'+esc(none?(m&&n>=m?afill(a.all,n,m):afill(a.unk,n,m)):a.has+PROF.allergies)+'</span><span class="bb-al-c" aria-hidden="true">'+chev+'</span>'}
+function saveAllergies(val){var v=(val||'').trim();if(!PROF){return false}
+PROF.allergies=v||'NONE';PROF.at=Date.now();try{localStorage.setItem('bbProfile',JSON.stringify(PROF))}catch(e){}
+if(S.fam&&S.inited&&PROF.name&&PROF.gender&&PROF.birth)BBSync.setBaby(PROF).catch(function(){});renderBanner();return true}
+function openAllergyModal(){var d=el('bbAlModal');if(!d){d=document.createElement('div');d.id='bbAlModal';d.className='modal';document.body.appendChild(d);
+d.addEventListener('click',function(e){if(e.target===d)d.style.display='none'})}
+d.style.display='flex';renderAllergyModal(true)}
+function renderAllergyModal(full){var d=el('bbAlModal');if(!d||d.style.display!=='flex')return;var a=AT(),fl=foodsList(),tm=tastedMap(),n=Object.keys(tm).length,m=fl.length;
+var has=PROF&&PROF.allergies&&PROF.allergies!=='NONE';
+var rtl=(lang()==='he'||lang()==='ar');
+if(full||!el('alKn')){
+d.innerHTML='<div class="modal-content bb-fam" dir="'+(rtl?'rtl':'ltr')+'"><div class="modal-header"><h3>'+esc(a.title)+'</h3><button class="close-btn" id="alX">✕</button></div>'
++'<label class="bb-lbl">'+esc(a.kn)+'</label><input id="alKn" class="bb-inp" maxlength="200" placeholder="'+esc(a.knPh)+'" value="'+esc(has?PROF.allergies:'')+'">'
++'<div class="bb-gender"><button class="btn-submit" id="alSave" type="button">'+esc(a.knSave)+'</button><button class="btn-submit bb-sec" id="alNone" type="button">'+esc(a.knClear)+'</button></div>'
++'<label class="bb-lbl" id="alTl"></label><div class="bb-al-sub">'+esc(a.tlSub)+'</div><div id="alFoods" class="bb-al-foods"></div>'
++'<div class="bb-al-note">'+esc(a.note)+'</div></div>';
+el('alX').onclick=function(){d.style.display='none'};
+el('alSave').onclick=function(){if(saveAllergies(el('alKn').value)){toast(a.saved)}};
+el('alNone').onclick=function(){el('alKn').value='';if(saveAllergies('')){toast(a.saved)}}}
+el('alTl').textContent=afill(a.tl,n,m);
+var h='';fl.forEach(function(f,i){var on=!!tm[i];h+='<button type="button" class="bb-al-f'+(on?' on':'')+'" data-i="'+i+'" aria-pressed="'+(on?'true':'false')+'"><span>'+esc(f)+'</span>'+(on?'<small>'+esc(a.tested)+'</small>':'')+'</button>'});
+var box=el('alFoods');box.innerHTML=h;
+Array.prototype.forEach.call(box.querySelectorAll('.bb-al-f'),function(btn){btn.onclick=function(){var i=+btn.getAttribute('data-i'),cur=tastedMap()[i];
+if(cur&&cur.length){cur.forEach(function(e){BBEv.remove(e.id)})}else{var tr=(typeof translations!=='undefined'&&translations[lang()])||{};pushEvent({type:'tasting',text:tr.actTasting||'Tasting',extra:fl[i]})}
+setTimeout(function(){renderAllergyModal(false);renderBanner()},200);setTimeout(function(){renderAllergyModal(false);renderBanner()},1300)}})}
+setInterval(function(){try{renderBanner();renderAllergyModal(false)}catch(e){}},4000);
 function applyProfile(){renderBanner();if(!PROF||!PROF.name)return;var h=el('babyName');if(h){h.textContent=PROF.name;try{injectEdit()}catch(e){}}var ag=el('babyAge');if(ag)ag.textContent=[ageStr(),PROF.place].filter(Boolean).join(' • ');var mh=el('msHeading');if(mh)mh.textContent=P().msHead+PROF.name}
 function openProfModal(first){var p=P();var d=el('bbProfModal');if(!d){d=document.createElement('div');d.id='bbProfModal';d.className='modal';document.body.appendChild(d)}
 var allIsNone=PROF&&PROF.allergies==='NONE',allHas=PROF&&PROF.allergies&&PROF.allergies!=='NONE';

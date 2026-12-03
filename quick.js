@@ -15,6 +15,7 @@
     fr: { amt: 'Quantité', dur: 'Durée', typ: 'Type', food: 'Aliment', hint: 'Faites défiler pour choisir', unit: 'ml', min: 'min', h1: '1 h', h15: '1,5 h', h2: '2 h', h3: '3 h',
       dia: ['Pipi', 'Caca', 'Pipi et caca', 'Sec'], foods: ['Banane', 'Avocat', 'Patate douce', 'Pomme', 'Carotte', 'Riz', 'Œuf', 'Beurre de cacahuète', 'Tahini', 'Soupe de légumes', 'Potiron', 'Courgette', 'Pomme de terre', 'Brocoli', 'Poire', 'Pêche', 'Yaourt', 'Fromage blanc', 'Poulet', 'Lentilles', 'Flocons d\'avoine', 'Pain', 'Houmous', 'Poisson', 'Tomate', 'Concombre', 'Mangue', 'Pâtes'] }
   };
+  window.BBQ = Q;
   var ITEM = 44, VMIN = 10, VMAX = 300, VSTEP = 10, VDEF = 90, FAST = [60, 70, 80, 90, 100, 120, 150];
   var type = '', sel = null, wheelVal = null, wTimer = null, quietUntil = 0;
 

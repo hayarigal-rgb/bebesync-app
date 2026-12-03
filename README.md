@@ -27,3 +27,10 @@ A small web app (PWA) that lets parents and caregivers share a baby log: feeds, 
 ## Hosting
 
 Static files on GitHub Pages (branch `main`, folder `/ (root)`). All paths are relative, so it works under `https://<user>.github.io/<repo>/`. The host `<user>.github.io` must be listed under Firebase Authentication, Settings, Authorized domains.
+
+## v21: trial / admin / lock (lock is OFF)
+- trial.js: registration (name+phone+consent) at family creation, day-4 banner, lock screen. Dormant unless BB_LOCK_ENABLED=true in app-config.js. Fail-open. Exempt families ABWRTHKA3G, CMSSJYQT69 never asked/locked.
+- BB_ASK_EXISTING=false: existing families are not asked to register.
+- admin.html: owner-only (Google batiashelly@gmail.com), tabs joined/paid, mark paid by months, CSV. Not in SW cache.
+- firestore.rules: new; firestore.rules.v20-rollback to revert. Diff against the console copy first. lockOn() in rules is hardcoded false: second key, must be flipped together with BB_LOCK_ENABLED.
+- PRIVACY-registration.md: privacy paragraph draft (he/en).

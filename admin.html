@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>BébéSync Admin</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:'Rubik','Noto Sans Hebrew',system-ui,sans-serif;background:#FBF3EA;color:#3B2A22}
+header{background:linear-gradient(160deg,#DE8F72,#C4694A);color:#fff;padding:18px 18px 14px;border-radius:0 0 28px 28px}
+header h1{margin:0;font-size:22px}
+header .who{font-size:13px;opacity:.9;margin-top:4px;direction:ltr;text-align:right}
+main{max-width:760px;margin:0 auto;padding:14px}
+.card{background:#fff;border-radius:18px;padding:16px;box-shadow:0 6px 18px rgba(120,60,30,.1);margin-bottom:12px}
+button{font-family:inherit;cursor:pointer}
+.btn{border:0;border-radius:12px;padding:11px 16px;font-size:16px;font-weight:700;background:#C4694A;color:#fff}
+.btn.sec{background:#fff;color:#B8583A;border:1.5px solid #E5CDBF}
+.btn.sm{padding:7px 12px;font-size:14px}
+.tabs{display:flex;gap:8px;margin:12px 0}
+.tab{flex:1;border:0;border-radius:14px;padding:12px;font-size:17px;font-weight:800;background:#F1DFD3;color:#8A4A35}
+.tab.on{background:#C4694A;color:#fff}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.stat{flex:1;min-width:68px;background:#fff;border-radius:14px;padding:10px;text-align:center}
+.stat b{display:block;font-size:22px;color:#B8583A}
+.stat span{font-size:12px;color:#7B5A4C}
+input.search{width:100%;border:1.5px solid #E5CDBF;border-radius:12px;padding:11px;font-size:16px;font-family:inherit;margin-bottom:10px}
+.row{background:#fff;border-radius:16px;padding:12px 14px;margin-bottom:8px;box-shadow:0 3px 10px rgba(120,60,30,.08)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.nm{font-weight:800;font-size:17px}
+.meta{font-size:13px;color:#7B5A4C;margin-top:4px;line-height:1.6}
+.meta a{color:#B8583A;text-decoration:none;font-weight:700;direction:ltr;unicode-bidi:isolate}
+.code{font-family:ui-monospace,monospace;direction:ltr;unicode-bidi:isolate;background:#F6E9DF;border-radius:6px;padding:1px 6px}
+.badge{border-radius:20px;padding:3px 10px;font-size:12px;font-weight:800;white-space:nowrap}
+.b-trial{background:#FFE9D2;color:#9A5A1C}.b-paid{background:#DDF3DD;color:#1E6B2E}.b-exempt{background:#E6E1F7;color:#4B3E94}.b-exp{background:#FBDADA;color:#9B2C2C}
+.acts{margin-top:8px;display:flex;gap:8px}
+.empty{text-align:center;color:#9a7f72;padding:30px 0}
+#msg{color:#B3261E;font-size:14px;margin-top:8px}
+</style>
+</head>
+<body>
+<header><h1>BébéSync · ניהול</h1><div class="who" id="who"></div></header>
+<main>
+ <div class="card" id="login">
+  <p style="margin-top:0">הדף הזה פתוח רק לחשבון הגוגל של הבעלים. בלי התחברות מתאימה אין גישה לנתונים.</p>
+  <button class="btn" id="gbtn">כניסה עם Google</button>
+  <div id="msg"></div>
+ </div>
+ <div id="app" style="display:none">
+  <div class="stats" id="stats"></div>
+  <div class="tabs"><button class="tab on" id="tJ">הצטרפו</button><button class="tab" id="tP">שילמו</button></div>
+  <input class="search" id="q" placeholder="חיפוש לפי שם, טלפון או קוד">
+  <div id="list"></div>
+  <div style="display:flex;gap:8px;margin:10px 0 30px"><button class="btn sec" id="csv">ייצוא CSV</button><button class="btn sec" id="out">יציאה</button></div>
+ </div>
+</main>
+<script src="firebase-config.js"></script>
+<script>
+var DAY=86400000, ADMIN_EMAIL='batiashelly@gmail.com', EXEMPT=['ABWRTHKA3G','CMSSJYQT69'], TRIAL_DAYS=5;
+var ROWS=[], TAB='J';
+function fmtDate(ms){if(!ms)return '';var d=new Date(ms);return d.toLocaleDateString('he-IL',{day:'2-digit',month:'2-digit',year:'numeric'})}
+function waLink(p){var d=String(p||'').replace(/\D/g,'');if(d.indexOf('0')===0)d='972'+d.slice(1);return 'https://wa.me/'+d}
+/* rows: [{fid,name,phone,trialStart,status,paidUntil,paidAt,consentAt,missing}] */
+function derive(r,nowMs){
+  var ex=EXEMPT.indexOf(r.fid)>=0||r.status==='exempt';
+  var st; var left=null;
+  if(ex)st='exempt';
+  else if(r.status==='paid'&&r.paidUntil>nowMs)st='paid';
+  else if(r.status==='paid')st='paidLapsed';
+  else{left=Math.ceil(((r.trialStart||0)+TRIAL_DAYS*DAY-nowMs)/DAY);st=left>0?'trial':'expired'}
+  return {st:st,left:left,ex:ex};
+}
+function withExempt(rows){
+  var have={};rows.forEach(function(r){have[r.fid]=1});
+  EXEMPT.forEach(function(f){if(!have[f])rows.push({fid:f,name:'(משפחה פטורה)',phone:'',trialStart:0,status:'exempt',synthetic:true})});
+  return rows;
+}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+function badge(d){
+  var m={exempt:['b-exempt','פטור, לא ננעל'],paid:['b-paid','שילם'],paidLapsed:['b-exp','התשלום הסתיים'],trial:['b-trial','בניסיון'],expired:['b-exp','הניסיון הסתיים']}[d.st];
+  return el('span','badge '+m[0],m[1]);
+}
+function renderAdmin(rows,tab,query,nowMs,handlers){
+  nowMs=nowMs||Date.now();handlers=handlers||{};
+  rows=withExempt(rows.slice());
+  var items=rows.map(function(r){return {r:r,d:derive(r,nowMs)}});
+  var paid=items.filter(function(i){return i.d.st==='paid'}), joined=items.filter(function(i){return i.d.st!=='paid'});
+  var st=document.getElementById('stats');st.textContent='';
+  [[items.length,'סה"כ משפחות'],[joined.filter(function(i){return i.d.st==='trial'}).length,'בניסיון'],[paid.length,'שילמו'],[items.filter(function(i){return i.d.ex}).length,'פטורות']].forEach(function(s){var b=el('div','stat');b.appendChild(el('b','',String(s[0])));b.appendChild(el('span','',s[1]));st.appendChild(b)});
+  document.getElementById('tJ').textContent='הצטרפו ('+joined.length+')';
+  document.getElementById('tP').textContent='שילמו ('+paid.length+')';
+  var list=(tab==='P'?paid:joined);
+  query=(query||'').trim().toLowerCase();
+  if(query)list=list.filter(function(i){return (i.r.name+' '+i.r.phone+' '+i.r.fid).toLowerCase().indexOf(query)>=0});
+  list.sort(function(a,b){var ka=tab==='P'?(a.r.paidAt||0):(a.r.trialStart||0),kb=tab==='P'?(b.r.paidAt||0):(b.r.trialStart||0);return kb-ka});
+  var box=document.getElementById('list');box.textContent='';
+  if(!list.length){box.appendChild(el('div','empty',tab==='P'?'עוד אין משלמים':'אין תוצאות'));return}
+  list.forEach(function(i){
+    var r=i.r,d=i.d,row=el('div','row'),top=el('div','top');
+    top.appendChild(el('div','nm',r.name||'(ללא שם)'));top.appendChild(badge(d));row.appendChild(top);
+    var m=el('div','meta');
+    if(r.phone){var a=el('a','',r.phone);a.href='tel:'+r.phone;m.appendChild(a);m.appendChild(document.createTextNode(' · '));var w=el('a','','וואטסאפ');w.href=waLink(r.phone);w.target='_blank';w.rel='noopener';m.appendChild(w);m.appendChild(el('br'))}
+    m.appendChild(document.createTextNode('קוד: '));m.appendChild(el('span','code',r.fid));
+    if(!r.synthetic&&r.trialStart){m.appendChild(el('br'));m.appendChild(document.createTextNode('הצטרפה: '+fmtDate(r.trialStart)))}
+    if(d.st==='trial'){m.appendChild(document.createTextNode(' · נותרו '+d.left+' ימים'))}
+    if(d.st==='paid'||d.st==='paidLapsed'){m.appendChild(el('br'));m.appendChild(document.createTextNode('שולם: '+fmtDate(r.paidAt)+' · בתוקף עד '+fmtDate(r.paidUntil)))}
+    row.appendChild(m);
+    if(!d.ex&&!r.synthetic){
+      var acts=el('div','acts');
+      if(d.st==='paid'||d.st==='paidLapsed'){var u=el('button','btn sec sm','ביטול תשלום');u.onclick=function(){handlers.unpay&&handlers.unpay(r)};acts.appendChild(u);var x=el('button','btn sm','הארכה');x.onclick=function(){handlers.pay&&handlers.pay(r)};acts.appendChild(x)}
+      else{var p=el('button','btn sm','סמן ששילם');p.onclick=function(){handlers.pay&&handlers.pay(r)};acts.appendChild(p)}
+      row.appendChild(acts)}
+    box.appendChild(row)});
+}
+function toCSV(rows,nowMs){
+  var h=['code','name','phone','joined','status','paidUntil'];
+  var out=[h.join(',')];
+  withExempt(rows.slice()).forEach(function(r){var d=derive(r,nowMs||Date.now());out.push([r.fid,r.name,r.phone,r.trialStart?new Date(r.trialStart).toISOString().slice(0,10):'',d.st,r.paidUntil?new Date(r.paidUntil).toISOString().slice(0,10):''].map(function(v){v=String(v==null?'':v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'}).join(','))});
+  return out.join('\n');
+}
+function redraw(handlers){renderAdmin(ROWS,TAB,document.getElementById('q').value,Date.now(),handlers)}
+</script>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js';
+import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js';
+import {getFirestore,collection,getDocs,query,orderBy,doc,updateDoc} from 'https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js';
+var app=initializeApp(window.BB_FIREBASE_CONFIG,'admin');var auth=getAuth(app);var db=getFirestore(app);
+var $=function(i){return document.getElementById(i)};
+var H={
+ pay:function(r){var m=prompt('לכמה חודשים התשלום בתוקף?','1');if(m===null)return;m=Number(m);if(!(m>0&&m<=36)){alert('מספר חודשים לא תקין');return}
+   var base=Math.max(Date.now(),(r.status==='paid'&&r.paidUntil>Date.now())?r.paidUntil:0);
+   updateDoc(doc(db,'accounts',r.fid),{status:'paid',paidAt:Date.now(),paidUntil:base+Math.round(m*30*DAY)}).then(load).catch(function(e){alert('לא נשמר: '+e.code)})},
+ unpay:function(r){if(!confirm('לבטל את סימון התשלום עבור '+r.name+'?'))return;
+   updateDoc(doc(db,'accounts',r.fid),{status:'trial'}).then(load).catch(function(e){alert('לא נשמר: '+e.code)})}
+};
+function load(){
+  return getDocs(query(collection(db,'accounts'),orderBy('trialStart','desc'))).then(function(s){
+    ROWS=s.docs.map(function(d){var x=d.data();x.fid=d.id;return x});redraw(H)})
+  .catch(function(e){$('app').style.display='none';$('login').style.display='block';$('msg').textContent='אין הרשאה או שאין חיבור ('+(e.code||'error')+')'});
+}
+$('gbtn').onclick=function(){$('msg').textContent='';signInWithPopup(auth,new GoogleAuthProvider()).catch(function(e){$('msg').textContent='ההתחברות נכשלה ('+(e.code||'error')+')'})};
+$('out').onclick=function(){signOut(auth)};
+$('tJ').onclick=function(){TAB='J';$('tJ').className='tab on';$('tP').className='tab';redraw(H)};
+$('tP').onclick=function(){TAB='P';$('tP').className='tab on';$('tJ').className='tab';redraw(H)};
+$('q').oninput=function(){redraw(H)};
+$('csv').onclick=function(){var b=new Blob([toCSV(ROWS)],{type:'text/csv'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='bebesync-families.csv';a.click()};
+onAuthStateChanged(auth,function(u){
+  if(u&&u.email===ADMIN_EMAIL&&u.emailVerified){$('who').textContent=u.email;$('login').style.display='none';$('app').style.display='block';load()}
+  else if(u){$('who').textContent='';$('app').style.display='none';$('login').style.display='block';$('msg').textContent='החשבון הזה אינו מורשה. יש להתחבר עם חשבון הבעלים.';signOut(auth)}
+  else{$('app').style.display='none';$('login').style.display='block'}
+});
+</script>
+</body>
+</html>

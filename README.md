@@ -1,3 +1,5 @@
+# NOTICE BUILD for the old URL (hayarigal-rgb.github.io/bebesync-app): index.html is a Hebrew notice pointing to https://bebesync.github.io/ and keeps #join= codes; sw.js retires the old service worker; the previous app is kept as app-legacy.html.
+
 # BébéSync
 
 A small web app (PWA) that lets parents and caregivers share a baby log: feeds, sleep, diapers, milestones and daycare updates. Works offline, installs to the home screen, and supports Hebrew, English, Spanish, Arabic, Russian and French.
